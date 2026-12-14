@@ -7,6 +7,7 @@ import 'admin_screens.dart';
 import 'firebase_options.dart';
 import 'models.dart';
 import 'screens.dart';
+import 'viewmodels/auth_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -160,6 +161,8 @@ class _AuthPageState extends State<AuthPage> {
   bool _busy = false;
   bool _passwordVisible = false;
 
+  final _authViewModel = AuthViewModel();
+
   @override
   void dispose() {
     _name.dispose();
@@ -175,7 +178,7 @@ class _AuthPageState extends State<AuthPage> {
     setState(() => _busy = true);
     try {
       if (_register) {
-        await TulunginAuth.register(
+        await _authViewModel.register(
           name: _name.text,
           email: _email.text,
           password: _password.text,
@@ -183,7 +186,7 @@ class _AuthPageState extends State<AuthPage> {
           address: _address.text,
         );
       } else {
-        await TulunginAuth.signIn(_email.text, _password.text);
+        await _authViewModel.signIn(_email.text, _password.text);
       }
     } catch (error) {
       if (mounted) _showMessage(_friendlyError(error));
@@ -195,7 +198,7 @@ class _AuthPageState extends State<AuthPage> {
   Future<void> _googleSignIn() async {
     setState(() => _busy = true);
     try {
-      await TulunginAuth.signInWithGoogle();
+      await _authViewModel.signInWithGoogle();
     } catch (error) {
       if (mounted) _showMessage(_friendlyError(error));
     } finally {
